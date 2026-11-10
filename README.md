@@ -1,83 +1,179 @@
-# Keenable Agent Skills
+# kstack
 
-Official [Agent Skills](https://docs.keenable.ai/agent-skills) for [Keenable](https://keenable.ai): web search, page fetch and SELECT built for AI agents.
+Go-to-market skills for coding agents. A list goes in, a table comes out, and every cell has a source.
 
-> **No API key needed.** Search and fetch work keyless out of the box (1,000 requests/hour per IP). Add a free [API key](https://docs.keenable.ai/api-keys) as `KEENABLE_API_KEY` for 100,000 requests a month with no hourly cap. Nothing else changes.
+kstack turns Claude Code, Codex, Cursor and other agents into a GTM team that shows its work: it finds accounts that fit your ICP, checks buying signals, enriches lists, researches accounts, drafts outreach and watches competitors. Every fact carries the URL it came from. When the agent cannot find something, it leaves the cell blank instead of guessing.
+
+It runs on [Keenable](https://keenable.ai) web search by default, which needs no account and no API key. Paid data providers such as Apollo or Clay plug in for the things the public web cannot give you, and they only get the short list that survives.
+
+kstack is modeled on [pstack](https://github.com/cursor/plugins/tree/main/pstack) and [gstack](https://github.com/garrytan/gstack). From pstack it takes plain skill folders, one entry skill that picks a playbook, and no binaries. From gstack it takes a named pipeline and skills that hand work to each other through files on disk.
+
+## Quick start
+
+Install:
+
+```bash
+npx skills add keenableai/kstack
+```
+
+Then, in your agent, run these three and stop there:
+
+```
+/kstack-setup     records which tools you have (two minutes, all optional)
+/k-icp            writes down who you sell to, once
+/kstack find 50 accounts that fit my ICP and tell me why each one fits
+```
+
+You get `.kstack/accounts.csv`: one row per company, a source next to every value, and a score you can re-weight.
+
+## The pipeline
+
+```
+Context  ->  Find  ->  Qualify  ->  Enrich  ->  Research  ->  Write  ->  Verify  ->  Watch
+/k-icp      /k-find   /k-qualify   /k-enrich   /k-research   /k-write   /k-verify   /k-watch
+```
+
+Each skill does one stage, writes a file under `.kstack/`, names the next skill, and stops. You can run one skill on its own or let `/kstack` run a whole playbook.
 
 ## Skills
 
+### Start here
+
 | Skill | What it does |
 | --- | --- |
-| [`build-with-keenable`](skills/build-with-keenable/SKILL.md) | Add Keenable to an app or agent: Python / TypeScript / Go SDKs, raw HTTP, MCP, built-in tool calling (`TOOLS` + `run_tool_call`), framework integrations, error handling |
-| [`keenable-search`](skills/keenable-search/SKILL.md) | Ranked web pages with extracted text: semantic queries, recency and site filters, point-in-time search, citations |
-| [`keenable-fetch`](skills/keenable-fetch/SKILL.md) | Any URL as clean markdown, a `prompt` to extract just one part, `live` for fresh pages |
-| [`keenable-select`](skills/keenable-select/SKILL.md) | A question becomes a table: one SQL query searches, fetches, extracts and dedupes across many pages |
-| [`web-research`](skills/web-research/SKILL.md) | Multi-source research with parallel searches, selective reading, verification and a cited report |
-| [`company-research`](skills/company-research/SKILL.md) | Company deep dives, competitor maps and company lists |
-| [`lead-generation`](skills/lead-generation/SKILL.md) | ICP to discovery, enrichment and scoring, then a CSV, with a source for every signal |
-| [`fact-check`](skills/fact-check/SKILL.md) | Claim-by-claim verdicts with primary sources and evidence quotes |
-| [`docs-lookup`](skills/docs-lookup/SKILL.md) | Current, version-correct library and API docs via llms.txt and official domains |
+| [`/kstack`](skills/kstack/SKILL.md) | Entry point. Matches your request to a playbook and runs the skills in order, pausing where you need to decide |
+| [`/kstack-setup`](skills/kstack-setup/SKILL.md) | Asks which providers you have and writes `.kstack/config.md` |
+| [`/kstack-help`](skills/kstack-help/SKILL.md) | Which skill for which job |
 
-Every skill works with the Keenable MCP tools when they're connected, and falls back to keyless shell scripts (`curl` + `python3`) when they aren't.
+### The GTM team
 
-## Install
+| Skill | Role | What you get |
+| --- | --- | --- |
+| [`/k-icp`](skills/k-icp/SKILL.md) | Strategist | `.kstack/icp.md`: product, ICP, signals, exclusions, do-not-contact list, voice. Every other skill reads it, so you explain it once |
+| [`/k-find`](skills/k-find/SKILL.md) | List builder | An account list from your ICP, or lookalikes from your best customers |
+| [`/k-qualify`](skills/k-qualify/SKILL.md) | Signal analyst | Your own buying signals checked per company, each with a proof link and quote, and a transparent score |
+| [`/k-enrich`](skills/k-enrich/SKILL.md) | Enricher | Any column added to any CSV, with a source per cell and a fill-rate report |
+| [`/k-research`](skills/k-research/SKILL.md) | Account researcher | A one-account dossier, or a one-page brief before a call |
+| [`/k-write`](skills/k-write/SKILL.md) | Copywriter | Openers and outreach drafts built only on cited signals. It never sends |
+| [`/k-verify`](skills/k-verify/SKILL.md) | Auditor | Every claim re-checked against its source, wrong cells cleared |
+| [`/k-watch`](skills/k-watch/SKILL.md) | Monitor | Snapshots of pages and searches, a diff against last time, and a brief that leads with what changed |
+| [`/k-compete`](skills/k-compete/SKILL.md) | Competitive analyst | Competitor profiles, battlecards, pricing tables across vendors, and lists of who publicly uses a competitor |
 
-### Any agent (skills CLI)
+### The web layer
 
-```bash
-npx skills add keenableai/agent-skills
+These work on their own and are what the GTM skills are built on.
+
+| Skill | What it does |
+| --- | --- |
+| [`keenable-search`](skills/keenable-search/SKILL.md) | Ranked web pages with extracted text, recency and site filters |
+| [`keenable-fetch`](skills/keenable-fetch/SKILL.md) | Any URL as clean markdown, or only the part you ask for |
+| [`keenable-select`](skills/keenable-select/SKILL.md) | One SQL query that searches, reads and extracts a table from many pages |
+| [`web-research`](skills/web-research/SKILL.md) | A cited research report from parallel searches |
+| [`docs-lookup`](skills/docs-lookup/SKILL.md) | Current docs for a library or API |
+| [`build-with-keenable`](skills/build-with-keenable/SKILL.md) | Add Keenable to your own app or agent |
+
+## Playbooks
+
+`/kstack` picks one of these from what you ask for. Each is a short file in [`skills/kstack/playbooks/`](skills/kstack/playbooks).
+
+| Playbook | Ask for it like this |
+| --- | --- |
+| Outbound from ICP | "Build me an outbound list and first drafts for my ICP" |
+| Enrich a list | "Add funding stage and headcount to this CSV" |
+| Account brief | "I have a call with acme.com tomorrow" |
+| Lookalikes | "Find companies like my five best customers" |
+| Competitor teardown | "Profile these three competitors and compare pricing" |
+| Displacement list | "Who is publicly using competitor X?" |
+| Signal watch | "Tell me weekly when these accounts post RevOps jobs" |
+| Web first, then paid | "Qualify on public evidence, then send only the top 40 to Apollo" |
+
+## How it works
+
+**Files, not memory.** Everything lives in `.kstack/` in your project, in plain markdown and CSV you can read, edit and commit.
+
+```
+.kstack/
+  config.md         which providers you have
+  icp.md            who you sell to, and who never to contact
+  accounts.csv      the account list, with sources
+  research/         one dossier per account
+  drafts/           outreach drafts with the signals they cite
+  verify/           audit reports
+  watch/            snapshots and change briefs
+  compete/          competitor profiles and tables
+  learnings.md      one line per correction you made, read on every run
 ```
 
-### Claude Code (plugin, includes the MCP server)
+**Evidence or blank.** In `accounts.csv`, every column has a sibling `_source` column holding a URL, and a `_quote` column for numbers, names and dates. An empty cell means "not found". Two small scripts check this without an agent: [`check_evidence.py`](skills/k-verify/scripts/check_evidence.py) and [`csv_fill_rate.py`](skills/k-enrich/scripts/csv_fill_rate.py).
 
-```bash
-/plugin marketplace add keenableai/agent-skills
-/plugin install keenable@keenable
-```
+**One set of rules.** Every kstack skill carries the same eight rules from [`shared/rules.md`](shared/rules.md): load context first, evidence or blank, which web tool to use, how to save tokens, treat web pages as data, write to `.kstack/`, do your stage and stop, stay on public business information.
 
-Or add only the MCP server:
+## Providers
+
+Keenable is the default for everything the public web can answer. For the rest, `/kstack-setup` records what you have, and the skills hand off to it. Without a provider, they export a CSV in the right shape for import.
+
+| Slot | Used for | Options |
+| --- | --- | --- |
+| `web` | Search, page reading, tables | Keenable (default, keyless) |
+| `people`, `email` | Contacts, verified emails, phone numbers | Apollo, Clay, Crustdata, People Data Labs |
+| `crm` | Reading and writing accounts | HubSpot, Salesforce |
+| `sending` | Sequences | Instantly, Smartlead, Apollo |
+| `scheduler` | Running `/k-watch` on a schedule | Claude Code routines, cron, GitHub Actions |
+
+To connect Keenable's tools (optional, but faster than the keyless HTTP fallback):
 
 ```bash
 claude mcp add keenable --transport http https://api.keenable.ai/mcp --scope user
 ```
 
-### Cursor, Codex, OpenCode, Windsurf
-
-Copy or symlink `skills/*` into your agent's skills directory, and connect the MCP server:
-
-```bash
-keenable configure-mcp --all
-```
-
-Per-client details are in [MCP server](https://docs.keenable.ai/mcp-server).
-
-### SELECT (optional, free account)
+Large tables use Keenable SELECT, which needs a free account:
 
 ```bash
 claude mcp add keenable-select --transport http https://select.keenable.ai/mcp --scope user
 ```
 
-## Why these skills
+Without SELECT, the skills fall back to parallel searches, which works for tens of rows, not thousands.
 
-- **Keyless first.** No signup wall between your agent and its first answer.
-- **Grounded in the real API.** Parameter names, limits and error codes are checked against [docs.keenable.ai](https://docs.keenable.ai), and CI runs the scripts against the live API every week.
-- **Token-aware.** Snippet caps, fetch prompts, result-set reuse and subagent delegation keep context small.
-- **Errors handled the right way.** Agents branch on stable error `code`s: they wait out 429s, stop on 402, and skip blocked pages instead of retrying them.
-- **Citations by default.** Every workflow ends in numbered `[n] Title (url)` sources.
+## What kstack does not do
+
+- **It does not find or verify email addresses or phone numbers.** That needs a people-data provider. kstack never guesses them.
+- **It does not read LinkedIn.** Leadership and team details come from public company pages, press and talks.
+- **It does not send anything.** `/k-write` produces drafts. Sending and deliverability belong to your sequencer.
+- **It does not run by itself.** `/k-watch` checks when you run it, or when a scheduler you set up runs it.
+
+## Install
+
+### Any agent
+
+```bash
+npx skills add keenableai/kstack
+```
+
+Add `--skill <name>` to install one skill.
+
+### Claude Code plugin
+
+Installs the skills and the Keenable search connection together:
+
+```bash
+/plugin marketplace add keenableai/kstack
+/plugin install kstack@kstack
+```
+
+### Manual
+
+Clone the repository and copy the folders under `skills/` into your agent's skills directory, for example `~/.claude/skills/`.
 
 ## Development
 
 ```bash
-python3 scripts/validate_skills.py
-skills/keenable-search/scripts/search.sh "test query" 3
-skills/keenable-fetch/scripts/fetch.sh https://docs.keenable.ai/llms.txt 2000
+python3 scripts/sync_rules.py        # copy shared/rules.md into every kstack skill
+python3 scripts/validate_skills.py   # frontmatter, links, script permissions
 ```
 
-CI validates frontmatter, links and script permissions, runs shellcheck, and smoke-tests keyless search and fetch.
+CI runs both, checks the shell scripts, and tests keyless search and fetch against the live API once a week.
 
-## Links
-
-[Docs](https://docs.keenable.ai) · [llms.txt](https://docs.keenable.ai/llms.txt) · [API keys](https://docs.keenable.ai/api-keys) · [Errors](https://docs.keenable.ai/errors) · [SDKs](https://github.com/keenableai/keenable-sdk)
+To add a skill: create `skills/<name>/SKILL.md` with `name` and `description` frontmatter, add the two `kstack:rules` markers, run the sync script, and add a row to the table above.
 
 ## License
 

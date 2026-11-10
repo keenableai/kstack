@@ -1,14 +1,17 @@
 {
-  "name": "keenable",
-  "owner": { "name": "Keenable", "url": "https://keenable.ai" },
+  "name": "kstack",
+  "owner": {
+    "name": "Keenable",
+    "url": "https://keenable.ai"
+  },
   "metadata": {
-    "description": "Official Keenable agent skills and MCP server."
+    "description": "kstack: go-to-market skills for coding agents, on Keenable web search."
   },
   "plugins": [
     {
-      "name": "keenable",
+      "name": "kstack",
       "source": "./",
-      "description": "Keyless web search, page fetch and SELECT for agents, with workflow skills for research, companies, leads, fact-checking and docs."
+      "description": "GTM skills with a source for every fact: find, qualify, enrich, research, write, verify, watch. Includes the keyless Keenable search connection."
     }
   ]
 }

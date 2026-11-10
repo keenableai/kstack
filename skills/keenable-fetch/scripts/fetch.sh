@@ -8,7 +8,7 @@
 # Env:
 #   KEENABLE_API_KEY  optional API key
 #   KEENABLE_API_URL  optional base URL (default https://api.keenable.ai)
-#   KEENABLE_TITLE    app name for keyless calls (default "Keenable Agent Skills")
+#   KEENABLE_TITLE    app name for keyless calls (default "kstack")
 #   KEENABLE_LIVE=1   fetch from the source now instead of the indexed copy
 #   KEENABLE_RAW=1    print raw JSON
 set -euo pipefail
@@ -22,7 +22,7 @@ target="$1"
 max_chars="${2:-}"
 prompt="${3:-}"
 base="${KEENABLE_API_URL:-https://api.keenable.ai}"
-title="${KEENABLE_TITLE:-Keenable Agent Skills}"
+title="${KEENABLE_TITLE:-kstack}"
 
 if [ -n "${KEENABLE_API_KEY:-}" ]; then
   url="$base/v1/fetch"; auth=(-H "X-API-Key: $KEENABLE_API_KEY")
