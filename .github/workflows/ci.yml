@@ -19,7 +19,7 @@ jobs:
       - name: Validate skills
         run: python3 scripts/validate_skills.py
       - name: Python scripts compile
-        run: python3 -m py_compile scripts/*.py skills/*/scripts/*.py
+        run: find scripts skills -name '*.py' -print0 | xargs -0 -r python3 -m py_compile
       - name: Shellcheck scripts
         run: shellcheck skills/*/scripts/*.sh
 
