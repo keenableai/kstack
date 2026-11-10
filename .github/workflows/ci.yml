@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "17 6 * * 1" # weekly: catch API drift
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate skills
+        run: python3 scripts/validate_skills.py
+      - name: Shellcheck scripts
+        run: shellcheck skills/*/scripts/*.sh
+
+  smoke:
+    runs-on: ubuntu-latest
+    needs: validate
+    env:
+      KEENABLE_TITLE: keenable-agent-skills-ci
+    steps:
+      - uses: actions/checkout@v4
+      - name: Keyless search
+        run: |
+          out=$(skills/keenable-search/scripts/search.sh "Keenable web search API documentation" 3 '"snippet_max_length":200')
+          echo "$out"
+          echo "$out" | grep -q '^\[1\] '
+      - name: Keyless fetch
+        run: |
+          out=$(skills/keenable-fetch/scripts/fetch.sh https://docs.keenable.ai/llms.txt 2000)
+          echo "$out" | head -20
+          echo "$out" | grep -q '^Source: '

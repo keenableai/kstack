@@ -1,0 +1,14 @@
+{
+  "name": "keenable",
+  "owner": { "name": "Keenable", "url": "https://keenable.ai" },
+  "metadata": {
+    "description": "Official Keenable agent skills and MCP server."
+  },
+  "plugins": [
+    {
+      "name": "keenable",
+      "source": "./",
+      "description": "Keyless web search, page fetch and SELECT for agents, with workflow skills for research, companies, leads, fact-checking and docs."
+    }
+  ]
+}
