@@ -41,7 +41,7 @@ case "$target" in
 esac
 
 if [ -z "$slug" ]; then
-  slug=$(printf '%s' "$target" | sed -E 's#^https?://##; s#[^A-Za-z0-9]+#-#g; s#^-+##; s#-+$##' | tr 'A-Z' 'a-z' | cut -c1-80)
+  slug=$(printf '%s' "$target" | sed -E 's#^https?://##; s#[^A-Za-z0-9]+#-#g; s#^-+##; s#-+$##' | tr '[:upper:]' '[:lower:]' | cut -c1-80)
 fi
 dir="$root/$slug"
 mkdir -p "$dir"
@@ -75,7 +75,10 @@ if [ "$status" != "200" ]; then
   exit 1
 fi
 
-prev=$(ls -1 "$dir" 2>/dev/null | grep -E '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{6}Z\.md$' | sort | tail -n 1 || true)
+prev=""
+for f in "$dir"/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9][0-9][0-9][0-9][0-9]Z.md; do
+  [ -e "$f" ] && prev=$(basename "$f")
+done
 new="$dir/$stamp.md"
 
 python3 - "$tmp" "$new" "$dir" "$prev" "$target" "$stamp" <<'PY'
