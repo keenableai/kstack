@@ -56,7 +56,7 @@ All share the base `KeenableError` (Go: the `keenable.Error` interface). Full ta
 
 ## Gotchas
 
-- `published_at` is ISO 8601 on search results and **Unix seconds** on fetch responses over HTTP.
+- `published_at` is ISO 8601 on search results. On fetch responses over HTTP it can be Unix seconds or an ISO 8601 string, so accept both.
 - Card URLs (`https://cards.keenable.ai/w/...`) expire after a day. Don't persist them as citations.
 - `query_time` is point-in-time search, not a recency filter. Use `published_after` (`"7d"`) for recent results.
 - SELECT has no REST endpoint for API keys. Use the SELECT MCP server (`https://select.keenable.ai/mcp`), or x402 pay-per-request without an account.

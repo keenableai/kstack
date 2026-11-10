@@ -35,7 +35,7 @@ Turn a URL into the page's main text as markdown, with navigation and boilerplat
 
 `url` (final URL after redirects — **cite this one**), `content`, `title`, `author`, `published_at`.
 
-`published_at` on fetch is **Unix seconds** (search returns ISO 8601). Convert before comparing.
+`published_at` on fetch can be **Unix seconds or an ISO 8601 string** depending on the page (search always returns ISO 8601). Handle both before comparing dates.
 
 ## Errors
 

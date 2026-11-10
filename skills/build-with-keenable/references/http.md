@@ -41,7 +41,7 @@ curl -G https://api.keenable.ai/v1/fetch/public \
 
 Query params: `url` (required), `max_chars` (default 50000), `live` (bool), `prompt` (≤2000 chars).
 
-Response: `{url (final, cite this), content, title?, author?, published_at? (Unix seconds), usage?}`.
+Response: `{url (final, cite this), content, title?, author?, published_at? (Unix seconds or ISO string), usage?}`.
 
 ## Session grouping
 
