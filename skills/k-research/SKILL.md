@@ -51,7 +51,7 @@ These rules are the same in every kstack skill. They are synced from `shared/rul
 5. **Optional, when `select` is connected and several known pages need the same fields.** One call over `WEB_FETCH`, as in the worked example. If `select` is not connected, step 4 is enough.
 6. **Check every fact before it goes in.**
    - **Right company.** The page names this company, at this domain, as the actor. Same-name companies are common; when in doubt, leave it out and list it under Open questions.
-   - **Dated.** Funding, headcount, pricing, leadership and hiring each get `as of YYYY-MM-DD`: the date stated on the page, else `published_at` (search returns ISO 8601, fetch returns Unix seconds), else today's date marked `seen`. News older than 90 days goes under Company or Funding, not News.
+   - **Dated.** Funding, headcount, pricing, leadership and hiring each get `as of YYYY-MM-DD`: the date stated on the page, else `published_at` (an ISO 8601 string on both search and fetch), else today's date marked `seen`. News older than 90 days goes under Company or Funding, not News.
    - **Quoted.** Numbers, names, dates and prices carry a verbatim quote under 200 characters.
    - **Conflicts.** Two sources disagree: record both with their dates, prefer the primary publisher, and say which you used.
    - **People.** Names and titles only from the company's own pages, press releases or bylined company posts. No profile links, emails or phone numbers; those come from the `people` provider in `.kstack/config.md`. Nothing about anyone's private life.

@@ -57,9 +57,9 @@ print(f"Source: {d['url']}")
 if d.get("author"):
     print(f"Author: {d['author']}")
 pub = d.get("published_at")
-if isinstance(pub, (int, float)):  # Unix seconds
+if isinstance(pub, (int, float)):  # older API versions sent Unix seconds
     pub = datetime.datetime.fromtimestamp(pub, datetime.timezone.utc).date().isoformat()
-if pub:  # otherwise already an ISO 8601 string
+if pub:  # current API: ISO 8601 string
     print(f"Published: {str(pub)[:10]}")
 print()
 print(d.get("content", ""))
