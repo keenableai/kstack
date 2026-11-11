@@ -24,7 +24,7 @@ These rules are the same in every kstack skill. They are synced from `shared/rul
 
 ## Steps
 
-1. **Load the list.** Read `.kstack/accounts.csv` (key column `domain`). No file: stop and name `k-find`. For another CSV, work on the copy in `.kstack/lists/<name>.csv`. Drop rows that match Exclusions or Do-not-contact in `.kstack/icp.md` from checking and report how many.
+1. **Load the list.** Read `.kstack/accounts.csv` (key column `domain`). No file: stop and name `k-find`. A user CSV is imported there first by `k-enrich` step 1; a competitor's customer list by `k-find`'s merge script. Drop rows that match Exclusions or Do-not-contact in `.kstack/icp.md` from checking and report how many.
 2. **Turn each signal into a check.** Take signals from the `Signals` section of `.kstack/icp.md`, plus any the user describes. Write one line per signal with these five parts:
    - `column`: snake_case, for example `hiring_revops`
    - `definition`: one observable event, stated about the **company** (not a product, not an employee's post). "Has an open job posting for a head, VP or director of revenue operations."
@@ -33,7 +33,7 @@ These rules are the same in every kstack skill. They are synced from `shared/rul
    - `points`: weight when true. Default 2 per signal, 3 for the one the user calls most important.
 3. **GATE.** Show the checks as a table and ask "Are these the signals, windows and points?" Wait. With more than 25 accounts, propose a 5-row pilot first.
 4. **Run each check.** Pick the route by row count:
-   - **More than 10 rows and `select` connected:** one `select` call per signal per batch of up to 25 domains, shaped like the worked example. Seed from the result-set id `k-find` reported if it is under 30 days old, else from `WEB_FETCH` over the batch's homepages.
+   - **More than 10 rows and `select` connected:** one `select` call per signal per batch of up to 25 accounts, shaped like the worked example. Read the accounts from the result-set id `k-find` reported if it is under 30 days old. Otherwise first run `SELECT url AS domain, SEM_EXTRACT(content, 'name of the company that owns this site') AS company FROM WEB_FETCH(<the batch's homepage URLs>)` and read that call's result-set id instead, without the `WHERE domain IN` line. There `domain` holds the homepage URL; strip it to the bare domain when you write the CSV.
    - **10 rows or fewer, or no `select`:** per company, `search_web_pages` with `query` describing the page ("job posting for head of revenue operations at <company>"), `published_after` set to the window, `max_results` 5, `snippet_max_length` 400. A second search with `site` set to the domain. Confirm the best hit with `fetch_page_content` using a `prompt` ("Does this page show <definition> at <company>? Return the sentence that states it and the date, or NONE").
    - More than five fetches: hand the batch to a subagent with the check line and the domains. It returns only `domain, value, date, source, quote` rows.
 5. **Attribute before you accept.** A hit counts only when all three hold. Otherwise leave the cells blank.
@@ -46,29 +46,25 @@ These rules are the same in every kstack skill. They are synced from `shared/rul
 
 ## Worked example
 
-Signal: `hiring_revops`, window 90d. Batch of domains through `select`. `WEB_SEARCH` goes in the SELECT list of the inner query so it runs once per company; `UNNEST` it in a FROM subquery and pick fields in the outer SELECT (projecting it directly is rejected).
+Signal: `hiring_revops`, window 90d. One search per account: `WEB_SEARCH` takes a column only as an expression in the SELECT list, unnested there, never in `FROM` or with `LATERAL`. The inner query reads the accounts result set; the outer one extracts and filters.
 
 ```sql
-SELECT company_url, url, published_at,
+SELECT domain, url, published_at,
        SEM_EXTRACT(content, 'an open job posting for a revenue operations leader',
          employer := 'company that is hiring, name only',
          job_title := 'job title as written',
          posted := 'date the job was posted, YYYY-MM-DD',
          evidence := 'per_field') AS hit
 FROM (
-  SELECT company_url, UNNEST(pages, recursive := true)
-  FROM (
-    SELECT url AS company_url,
-           WEB_SEARCH(url || ' hiring head of revenue operations job posting',
-                      url || ' RevOps director careers opening',
-                      published_after := '90d') AS pages
-    FROM WEB_FETCH('https://acme.example', 'https://globex.example')
-  )
+  SELECT domain, UNNEST(WEB_SEARCH(company || ' hiring head of revenue operations job posting'), recursive := true)
+  FROM <accounts_result_set_id>
+  WHERE domain IN ('acme.example', 'globex.example')
 )
-WHERE SEM_MATCH(content, 'the page is a job posting for a revenue operations leadership role')
+WHERE published_at >= current_date - INTERVAL 90 DAY
+  AND SEM_MATCH(content, 'the page is a job posting for a revenue operations leadership role')
 ```
 
-The run returns a result-set id plus a second id for the searched pages. Re-extract from that pages id instead of searching again. Then keep a row only when `hit.employer` is the account: in a test run of this shape, most rows were real RevOps postings by unrelated employers. A funding or launch signal has the same shape with other fields (`company`, `amount_usd`, `announced`); more shapes in [references/signals.md](references/signals.md).
+The date filter drops undated pages; run once without it if the signal is often undated. Keep a row only when `hit.employer` is the account: a per-company search also returns other employers' postings for the same role. Re-query the result-set id for follow-ups instead of searching again. A funding or launch signal has the same shape with other fields (`company`, `amount_usd`, `announced`); more shapes in [references/signals.md](references/signals.md).
 
 ## Output
 

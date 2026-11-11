@@ -8,24 +8,25 @@ through the `sending` provider in `.kstack/config.md` (`instantly`, `smartlead`,
 - **`sending: none`** - write `Sending provider: none. Nothing was sent.` in the Handoff section.
   The user copies the draft by hand.
 - **`sending: <provider>`** - write in the Handoff section and tell the user:
-  "Nothing was sent. If <provider>'s MCP tools or CLI are connected, you can ask me to load this
-  draft there as an unsent draft or a paused campaign step, after `k-verify` has passed. Otherwise
-  import the CSV at `.kstack/drafts/handoff.csv`."
-  Do not call the provider's tools in this skill. Do not describe endpoints, field names or limits
-  of the provider from memory; read them from the connected tool's own description when the user
-  asks for the load.
+  "Nothing was sent. After `k-verify` passes and you approve the drafts, I can export
+  `.kstack/handoff/sending.csv` for you to import into <provider>, where you review and start the
+  campaign."
+  Do not call the provider's tools in this skill, even when they are connected. Do not describe
+  endpoints, field names or limits of the provider from memory.
 
 ## Export CSV
 
-Offer it when the user wants to import by hand. Append one row per drafted account to
-`.kstack/drafts/handoff.csv` with Python's `csv` module:
+Export only after the user approves the drafts. Write one row per approved draft to
+`.kstack/handoff/sending.csv` with Python's `csv` module. This file owns the columns; the kstack-setup
+providers reference points here:
 
 | Column | From |
 |---|---|
 | `domain` | accounts.csv |
 | `company` | accounts.csv or dossier title |
-| `first_name`, `last_name`, `title` | `people` provider columns in accounts.csv; blank if absent |
-| `email` | `email` provider column in accounts.csv; blank if absent. Never constructed from a name pattern |
+| `first_name`, `last_name`, `title` | `.kstack/contacts.csv`: names split from `full_name`, `title` as the `people` provider returned it |
+| `email` | `.kstack/contacts.csv`, as the `email` provider returned it. Never constructed from a name pattern |
+| `opening_line` | the first sentence of the Email section body |
 | `subject` | the draft's `Subject:` line |
 | `body` | the Email section body, placeholders left as written |
 | `linkedin_note` | the LinkedIn note section |
@@ -34,9 +35,9 @@ Offer it when the user wants to import by hand. Append one row per drafted accou
 | `signal_dates` | their dates, same order |
 | `verified` | `yes` only if `.kstack/verify/` holds a passing report for this draft, else blank |
 
-Rows with a blank `email` stay in the file; the user's `email` provider fills them. Map the
-placeholder `{first_name}` to the provider's own merge-tag syntax at import time, as that tool
-documents it.
+Leave out rows without a provider-supplied `email` and anyone on Do-not-contact, and tell the user
+how many were left out. Map the placeholder `{first_name}` to the provider's own merge-tag syntax
+at import time, as that tool documents it.
 
 ## Before anything goes out
 

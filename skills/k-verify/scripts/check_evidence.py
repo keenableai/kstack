@@ -17,9 +17,12 @@ Reports four kinds of problem:
 --allow-source NAME accepts a non-URL source with that exact text, case-insensitive
 (use it for provider names such as the `people` provider recorded by k-enrich).
 
-Columns skipped as values: the key, `company`, `name`, `notes`, `score`, `score_*`,
-and every `*_source` / `*_quote` column. A value column with no `x_source` column at
-all is listed under "columns without a source column"; its filled cells count as no-source.
+Columns skipped as values: the key, `score`, `score_*`, the derived columns `mentions`,
+`found_via`, `evidence_type`, `evidence_count`, `note` and `notes`, `x_date` when `x` exists
+(the date is covered by `x_source`), `company` and `name` unless they have their own
+`_source` column, and every
+`*_source` / `*_quote` column. A value column with no `x_source` column at all is listed
+under "columns without a source column"; its filled cells count as no-source.
 
 This checks structure only. It does not fetch a source or compare a quote: that is
 the k-verify skill's job.
@@ -34,7 +37,9 @@ import re
 import sys
 from collections import defaultdict
 
-SKIP = {"company", "name", "notes"}
+SKIP = {"company", "name"}  # checked only when they have their own _source column
+# Derived by k-find or k-compete, not read off a page.
+DERIVED = {"mentions", "found_via", "evidence_type", "evidence_count", "note", "notes"}
 
 
 def filled(v: str | None) -> bool:
@@ -80,8 +85,10 @@ def main() -> int:
     cols = set(header)
     key = args.key if args.key in cols else header[0]
     values = [c for c in header
-              if c != key and c not in SKIP and c != "score" and not c.startswith("score_")
-              and not c.endswith(("_source", "_quote"))]
+              if c != key and c not in DERIVED and c != "score" and not c.startswith("score_")
+              and not c.endswith(("_source", "_quote"))
+              and not (c in SKIP and f"{c}_source" not in cols)
+              and not (c.endswith("_date") and c[: -len("_date")] in cols)]
     no_source_col = [c for c in values if f"{c}_source" not in cols]
 
     problems: dict[str, list[str]] = defaultdict(list)

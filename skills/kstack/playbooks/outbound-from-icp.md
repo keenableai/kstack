@@ -21,7 +21,8 @@ accounts to research and draft for (default 10).
 7. `k-write` - opening line and one outreach draft per account, built only on cited signals.
    Artifact: `.kstack/drafts/<domain>.md`. Nothing is sent.
 8. `k-verify` - re-check every claim in the drafts and the kept rows against its source.
-   Artifact: `.kstack/verify/outbound.md`; failed claims are removed or blanked in place.
+   Artifact: `.kstack/verify/outbound.md`; failed CSV cells are blanked, failed draft lines are
+   listed by line for a `k-write` rewrite.
 9. GATE - show the verify counts and the drafts folder. Ask whether to look up contacts for these
    accounts with the `people`/`email` provider in `.kstack/config.md`. If yes, continue with
    `web-first-then-paid.md` from step 4. If the slot is `none`, export the handoff CSV instead.

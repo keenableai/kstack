@@ -30,7 +30,7 @@ status=$(curl -sS -m 30 -o "$tmp" -w '%{http_code}' -X POST "$base/v1/search/pub
   -d '{"query":"Keenable web search for AI agents","max_results":1}' 2>/dev/null) || status="000"
 if [ "$status" = "200" ]; then
   n=$(python3 -c 'import json,sys; print(len(json.load(open(sys.argv[1])).get("results", [])))' "$tmp" 2>/dev/null || echo "?")
-  echo "keyless search http: ok ($n result)"
+  echo "keyless search http: ok ($n result(s))"
 else
   echo "keyless search http: failed (HTTP $status)"
 fi

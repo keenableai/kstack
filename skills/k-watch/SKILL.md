@@ -1,6 +1,6 @@
 ---
 name: k-watch
-description: Monitors a watchlist of URLs and search queries for change. Each run fetches every page live or runs every query, stores a dated snapshot, diffs it against the previous snapshot and writes a short brief that leads with material changes or says "no material changes". Covers competitor pricing pages, changelogs and release notes, careers pages, and news queries limited with published_after. kstack does not run by itself, so the skill also sets up scheduling with Claude Code routines, cron with a headless agent run, or GitHub Actions. Use when the user says "watch this page", "monitor competitors", "track pricing changes", "alert me when", "what changed since last week", "weekly competitor brief", "set up a watchlist", "run the watch" or "schedule this". (kstack)
+description: Monitors a watchlist of URLs and search queries for change. Each run fetches every page live or runs every query, stores a dated snapshot, diffs it against the previous snapshot and writes a short brief that leads with material changes or says "no material changes". Covers competitor pricing pages, changelogs and release notes, careers pages, and news queries limited with published_after. kstack does not run by itself, so the skill also prints the setup for running it on a schedule with Claude Code routines, cron with a headless agent run, or GitHub Actions, for the user to install. Use when the user says "watch this page", "monitor competitors", "track pricing changes", "alert me when", "what changed since last week", "weekly competitor brief", "set up a watchlist", "run the watch" or "schedule this". (kstack)
 ---
 
 # k-watch - change monitor
@@ -44,7 +44,7 @@ These rules are the same in every kstack skill. They are synced from `shared/rul
    - First run of an item is a baseline. Report "baseline saved", not changes.
 6. **Write the brief** to `.kstack/watch/<name>/briefs/<YYYY-MM-DD>.md` in the shape under Output. Lead with material changes, most important first, each with before, after, URL and snapshot file. If there are none, the first line is exactly `No material changes.` and the brief stays under ten lines. Do not pad it with unchanged items or commentary.
 7. **Set up scheduling, honestly.** kstack is a set of skill files. Nothing runs unless an agent or a script is started. Read `scheduler` in `.kstack/config.md` and give the matching setup from [references/scheduling.md](references/scheduling.md):
-   - `claude routines`: a scheduled Claude Code routine whose prompt is "Run the k-watch skill on watchlist `<name>` and send me the brief only if it has material changes".
+   - `claude routines`: a scheduled Claude Code routine whose prompt is "Run the k-watch skill on watchlist `<name>`. Reply with the brief; if its first line is `No material changes.`, reply with that line only".
    - `cron`: a crontab line that starts a headless agent run in the project directory, or one that only runs `snapshot.sh` per URL and leaves judging to the next interactive run.
    - `github actions`: a workflow on a `schedule:` trigger that runs `snapshot.sh` and commits the snapshots.
    - `none` or missing: say plainly "this watchlist is checked only when you ask me to run it" and offer the three options.

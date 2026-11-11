@@ -144,8 +144,8 @@ date: <YYYY-MM-DD> | profile date: <YYYY-MM-DD>
    Some vendors split pricing across pages (per product, or a separate add-ons page). Include each.
 2. Run the worked SQL in `SKILL.md`. Columns returned: `vendor, plan, price, currency, unit, limits`
    plus `<field>_evidence` lists, and `url`.
-3. Map to the output table: `source` = `url`, `quote` = the shortest `price_evidence` item that
-   contains the number.
+3. Map to the output table: `domain` = the vendor's bare domain, `price_source` = `url`,
+   `price_quote` = the shortest `price_evidence` item that contains the number.
 4. Checks before writing:
    - **Billing basis.** A page showing monthly and annual prices yields one number. Read
      `price_evidence`, state the basis in `unit`, and add a second row for the other basis when the
@@ -155,7 +155,7 @@ date: <YYYY-MM-DD> | profile date: <YYYY-MM-DD>
    - **Contact sales.** `price` blank, quote the phrase the page uses.
    - **Free tier and trial.** A free plan is a row with price 0. A trial is not a plan; put it in `limits`.
    - **Add-ons and overages.** Extra rows with `plan` = "<plan> add-on: <name>".
-   - **Stale page.** `WEB_FETCH` reads the stored copy of the page when one exists. For a price that
+   - **Stale page.** `WEB_FETCH` has no live argument and may return a stored copy. For a price that
      will be quoted to a buyer, re-read with `fetch_page_content { url, live: true, prompt: "The price of the <plan> plan with its unit, verbatim." }` and prefer the live value. Record the fetch date.
    - **Rendered pricing.** If a page returns no plans, the prices may load with scripts. Say so, leave
      the vendor's rows blank and list the URL under "could not read".
@@ -191,7 +191,7 @@ The customers page and the case-study index are known URLs, so also read them di
 SELECT url, UNNEST(SEM_EXTRACT_ALL(content, 'a customer company named on this page',
     company := 'customer company name only',
     domain := 'customer company website domain, only when the page shows it',
-    evidence_type := 'how the page shows usage, one of case_study, logo_wall, testimonial',
+    usage := 'how the page shows that this company uses <competitor>, one short phrase',
     evidence := 'per_field'), recursive := true)
 FROM WEB_FETCH('https://<competitor-domain>/customers', 'https://<competitor-domain>/case-studies')
 ```
@@ -205,7 +205,7 @@ Run the call 2 query from `SKILL.md` once per slice of the pages result set:
 | Vendor case studies | `url LIKE '%<competitor-domain>%' AND (url LIKE '%case-stud%' OR url LIKE '%customer%')` |
 | Job posts | `url LIKE '%career%' OR url LIKE '%job%'` |
 | Docs and help centers | `url LIKE '%docs%' OR url LIKE '%help%' OR url LIKE '%integration%'` |
-| Everything else off the vendor's domain | `url NOT LIKE '%<competitor-domain>%'` with `LIMIT 25 OFFSET <n>` |
+| Everything else off the vendor's domain | `url NOT LIKE '%<competitor-domain>%'` with `ORDER BY url LIMIT 25 OFFSET <n>` |
 
 Keep slices at about 25 pages per call. A slow call is not a failure, but a call that covers the
 whole page set at once does not return.
@@ -214,12 +214,14 @@ whole page set at once does not return.
 
 | CSV column | From |
 |---|---|
-| `company` | `company` |
 | `domain` | `domain`, bare host, lowercase, no `www`. Blank when the page did not show it and one `search_web_pages` for the company name did not confirm it |
-| `evidence_type` | `evidence_type`, corrected by you when the URL shows otherwise |
-| `source` | `url` |
-| `quote` | the shortest `company_evidence` item that states usage, under 200 chars |
-| `date` | date stated on the page, else `published_at`, YYYY-MM-DD. Blank when neither exists |
+| `company`, `company_source` | `company`, and the `url` that names it |
+| `uses_<name>` | `yes` |
+| `uses_<name>_date` | date stated on the page, else `published_at`, YYYY-MM-DD. Blank when neither exists |
+| `uses_<name>_source` | `url` |
+| `uses_<name>_quote` | the shortest `company_evidence` item that states usage, under 200 chars |
+| `evidence_type` | set by you from the slice, the URL and the extracted `usage`, using the evidence types in `SKILL.md` step 6 |
+| `evidence_count` | number of distinct pages that show this company using the competitor |
 | `note` | `stale`, `domain not shown`, `single source`, or blank |
 
 Then:
@@ -227,8 +229,9 @@ Then:
 1. Drop rows per step 7 of `SKILL.md` (the competitor itself, resellers, agencies listing clients,
    partners, quotes that do not state usage).
 2. Drop companies on the Do-not-contact list in `.kstack/icp.md`.
-3. One row per company and evidence type. A company with two evidence types keeps two rows; that is
-   stronger proof and `k-qualify` can count it.
+3. One row per company. Keep the strongest evidence type (the order of the table in `SKILL.md`
+   step 6) in the `uses_<name>` columns and the number of pages in `evidence_count`, which
+   `k-qualify` can score.
 4. A job post or docs mention shows the tool is in use; it does not show a contract. Keep the
    evidence type honest and let the reader weigh it.
 5. Write with Python's `csv` module so quotes containing commas survive.
@@ -237,9 +240,9 @@ Then:
 
 ### Handoff to k-qualify
 
-Copy `<name>-customers.csv` to `.kstack/lists/<name>-customers.csv`. The `domain` column is the key;
-rows with a blank domain need `k-enrich` first. `source`, `quote` and `date` already satisfy the
-proof columns for a "uses <competitor>" signal.
+`k-find`'s merge script loads `<name>-customers.csv` into `.kstack/accounts.csv`. The `domain`
+column is the key; the script prints rows with a blank domain, which need one to be found first.
+The `uses_<name>` columns already have the shape `k-qualify` writes for a signal.
 
 ## Without `select`
 

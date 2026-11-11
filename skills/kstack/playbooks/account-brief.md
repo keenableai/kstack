@@ -14,7 +14,8 @@ Inputs: company name or domain; optionally who the meeting is with and what it i
    competitor's battlecard, or write it if `.kstack/compete/<name>.md` does not exist.
    Artifact: `.kstack/compete/<name>.md`.
 4. `k-verify` - re-check every dated fact, number and named person in the dossier.
-   Artifact: `.kstack/verify/<domain>.md`; failed claims are removed from the dossier.
+   Artifact: `.kstack/verify/research-<domain>.md`; failed claims are listed by line and struck
+   from the dossier only when the user says so.
 5. Print the brief in chat: five lines at most on who they are, three recent facts with URLs,
    three questions to ask, one risk. Give the dossier path for the rest.
 6. GATE - ask: "Want an opening line or follow-up draft from this?" If yes, `k-write`.

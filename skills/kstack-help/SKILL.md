@@ -38,12 +38,12 @@ These rules are the same in every kstack skill. They are synced from `shared/rul
 | Define who I sell to, signals, exclusions, do-not-contact | `/k-icp` | `.kstack/icp.md` |
 | Build an account list, or find lookalikes from seed domains | `/k-find` | `.kstack/accounts.csv` |
 | Score accounts on buying signals with proof per row | `/k-qualify` | `score` columns in `accounts.csv` |
-| Add any column to any list or CSV, with a source per cell | `/k-enrich` | the same CSV |
+| Add any column to any list or CSV, with a source per cell | `/k-enrich` | `.kstack/accounts.csv` (a user CSV is imported there); contacts in `.kstack/contacts.csv` |
 | Research one account, or prepare for a meeting | `/k-research <domain>` | `.kstack/research/<domain>.md` |
 | Draft opening lines and outreach from cited signals | `/k-write` | `.kstack/drafts/<domain>.md` |
 | Re-check every cell and claim against its source | `/k-verify` | `.kstack/verify/<name>.md` |
 | Be told when accounts or competitors change | `/k-watch` | `.kstack/watch/<name>/` |
-| Profile a competitor, compare pricing, find who uses them | `/k-compete <name>` | `.kstack/compete/<name>.md` |
+| Profile a competitor, compare pricing, find who uses them | `/k-compete <name>` | `.kstack/compete/<name>.md`, `.kstack/compete/<name>-customers.csv` |
 
 Below kstack sits the Keenable layer, usable on its own: `keenable-search`, `keenable-fetch`, `keenable-select`, `web-research`, `docs-lookup`, `build-with-keenable`.
 
@@ -55,7 +55,7 @@ k-icp   ->  k-find ->  k-qualify -> k-enrich -> k-research -> k-write -> k-verif
 ```
 
 - Each skill reads the previous skill's file in `.kstack/` and stops when its own is written. You run the next one, or `/kstack` runs the chain and pauses at its gates.
-- `k-compete` sits beside the pipeline and feeds `k-find` (displacement lists) and `k-write` (battlecards).
+- `k-compete` sits beside the pipeline and feeds `k-qualify` (its customer list as a displacement list), `k-verify` (prices and quotes) and `k-watch` (pricing and changelog pages).
 - `k-enrich` and `k-verify` work on any CSV at any point. `k-research` works on any domain without a list.
 - Every cell has a source URL, and a quote for numbers, names and dates. Unknown is blank.
 - People, emails and phone numbers come only from the provider in `.kstack/config.md`, and only for the short list. Nothing is ever sent.

@@ -40,7 +40,7 @@ These rules are the same in every kstack skill. They are synced from `shared/rul
    - Recent moves: `search_web_pages` with `published_after: "180d"`, then the vendor's changelog or blog with `live: true`. Each move gets a date.
    - Strengths and weaknesses: independent pages only. Set `exclude_domains` to the vendor's domain, search reviews, forum threads, migration write-ups and comparison posts. A point counts when two unrelated pages state it. One page: keep it, tagged `single source`.
 4. **Mode 2, battlecard.** Needs a mode 1 profile under 30 days old; write one first if absent. Then fill four blocks: where we win, where they win, objections and answers, landmines to set. Each row has a `their_source` (a page about them) and an `our_source` (our public page, or `icp.md`). **Write the "where they win" block first and do not leave it empty.** An answer to an objection may only use facts already cited in the card.
-5. **Mode 3, pricing table.** One `select` call over `WEB_FETCH` of the pricing pages, as in the worked SQL below. Find each pricing URL with `search_web_pages` (`site` set to the vendor's domain, query "pricing plans") instead of guessing the path. `WEB_FETCH` takes URL string literals only and has no live switch, so re-read any page that looks stale, or any price you will quote, with `fetch_page_content` and `live: true`. Without `select`: one `fetch_page_content` per page with `live: true` and the prompt "Every plan with list price, currency, what the price is per, billing period and usage limits, as a table. Write CONTACT SALES where no price is shown."
+5. **Mode 3, pricing table.** One `select` call over `WEB_FETCH` of the pricing pages, as in the worked SQL below. Find each pricing URL with `search_web_pages` (`site` set to the vendor's domain, query "pricing plans") instead of guessing the path. `WEB_FETCH` has no live argument, so re-read any page that looks stale, or any price you will quote, with `fetch_page_content` and `live: true`. Without `select`: one `fetch_page_content` per page with `live: true` and the prompt "Every plan with list price, currency, what the price is per, billing period and usage limits, as a table. Write CONTACT SALES where no price is shown."
 6. **Mode 4, customer proof.** Two `select` calls, as in the worked SQL: search first, then extract from a filtered slice of the stored pages. Evidence types and what each proves:
 
    | evidence_type | Proves | Keep when |
@@ -52,7 +52,7 @@ These rules are the same in every kstack skill. They are synced from `shared/rul
    | `docs_mention` | they built on or integrate with it | the page is on the company's own domain |
    | `review`, `news` | weak | only alongside another type |
 
-7. **Attribute and date every row.** Drop the row when the named company is the competitor itself, a reseller or agency listing clients, or a partner. Drop it when the quote does not state usage. Usage older than 24 months stays, tagged `stale`. `domain` is filled only when a page shows it or one search confirms it; otherwise blank.
+7. **Attribute and date every row.** Drop the row when the named company is the competitor itself, a reseller or agency listing clients, or a partner. Drop it when the quote does not state usage. Usage older than 24 months stays, tagged `stale`. `domain` is filled only when a page shows it or one search confirms it; otherwise blank. One row per company: keep the strongest evidence (order of the table in step 6) and count the rest in `evidence_count`.
 8. **Write the files, then stop.** Analysis and tables only. Do not write outreach, do not contact any listed company, do not publish a comparison page.
 
 ## Worked SQL
@@ -65,7 +65,7 @@ SELECT url, UNNEST(SEM_EXTRACT_ALL(content, 'one pricing plan or tier offered on
     plan := 'plan name as written',
     price := 'list price of the plan, number only, null when the page says to contact sales',
     currency := 'ISO currency code of the price',
-    unit := 'what the price is charged per, including the billing period and whether billed monthly or annually',
+    unit := 'what the price is charged per and the billing period, as written',
     limits := 'usage limits or caps included in the plan, as written',
     evidence := 'per_field'), recursive := true)
 FROM WEB_FETCH('https://<vendor-a>/pricing', 'https://<vendor-b>/pricing', 'https://<vendor-c>/pricing')
@@ -93,34 +93,36 @@ SELECT url, published_at, UNNEST(SEM_EXTRACT_ALL(content,
     'a company that this page states is a customer or user of <competitor>',
     company := 'customer company name only',
     domain := 'customer company website domain, only when the page shows it',
-    evidence_type := 'how the page shows usage, one of case_study, logo_wall, testimonial, job_post, docs_mention, review, news',
+    usage := 'how the page shows that this company uses <competitor>, one short phrase',
     evidence := 'per_field'), recursive := true)
 FROM (SELECT url, content, published_at FROM <pages_result_set_id>
-      WHERE url LIKE '%<competitor-domain>%case-stud%' LIMIT 25)
+      WHERE url LIKE '%<competitor-domain>%case-stud%'
+      ORDER BY url LIMIT 25 OFFSET 0)
 ```
 
-Repeat call 2 with other slices (`url LIKE '%customers%'`, `url LIKE '%careers%' OR url LIKE '%jobs%'`, `url NOT LIKE '%<competitor-domain>%'`). `LIMIT` here is a batch size, so page with `OFFSET` until the slice is done. In the test run the competitor appeared as its own customer in one row: step 7 removes it.
+Repeat call 2 with other slices (`url LIKE '%customers%'`, `url LIKE '%careers%' OR url LIKE '%jobs%'`, `url NOT LIKE '%<competitor-domain>%'`). `LIMIT` here is a batch size: keep `ORDER BY url` and raise `OFFSET` by 25 until the slice is done. Set `evidence_type` yourself from the slice, the URL and `usage`, using the table in step 6; the extractor is not given the list of types. In the test run the competitor appeared as its own customer in one row: step 7 removes it.
 
 ## Output
 
 `.kstack/compete/<name>.md`: a header (`competitor`, `domain`, `date`, `modes run`, `select` result-set ids), then one section per mode run. Every bullet ends `[n]`; a `Sources` list at the bottom maps `[n]` to URL, fetch date and quote. Full section templates are in [references/modes.md](references/modes.md).
 
-Pricing table (mode 3), also saved as `.kstack/compete/pricing-<category>.csv`:
+Pricing table (mode 3), a section in `<name>.md` or `pricing-<category>.md`:
 
-| vendor | plan | price | currency | unit | limits | source | quote |
-|---|---|---|---|---|---|---|---|
-| Vendor A | Team | 49 | USD | per user per month, billed annually | 10,000 records | https://vendor-a.example/pricing | "Team $49 per user / month" |
-| Vendor B | Enterprise | | | | | https://vendor-b.example/pricing | "Contact sales" |
+| vendor | domain | plan | price | currency | unit | limits | price_source | price_quote |
+|---|---|---|---|---|---|---|---|---|
+| Vendor A | vendor-a.example | Team | 49 | USD | per user per month, billed annually | 10,000 records | https://vendor-a.example/pricing | "Team $49 per user / month" |
+| Vendor B | vendor-b.example | Enterprise | | | | | https://vendor-b.example/pricing | "Contact sales" |
 
-Customer proof (mode 4), `.kstack/compete/<name>-customers.csv`, key column `domain`, one row per company and evidence type:
+Customer proof (mode 4), `.kstack/compete/<name>-customers.csv`, key column `domain`, one row per company. `uses_<name>` is `yes`; its `_date`, `_source` and `_quote` carry the proof:
 
-| company | domain | evidence_type | source | quote | date | note |
-|---|---|---|---|---|---|---|
-| Initech | initech.example | case_study | https://acme.example/customers/initech | "Initech rolled out Acme to 35 users" | 2026-06-09 | |
-| Hooli | | job_post | https://hooli.example/careers/revops | "experience administering Acme" | 2026-10-02 | domain not shown |
+```csv
+domain,company,company_source,uses_acme,uses_acme_date,uses_acme_source,uses_acme_quote,evidence_type,evidence_count,note
+initech.example,Initech,https://acme.example/customers/initech,yes,2026-06-09,https://acme.example/customers/initech,"Initech rolled out Acme to 35 users",case_study,2,
+,Hooli,https://hooli.example/careers/revops,yes,2026-10-02,https://hooli.example/careers/revops,"experience administering Acme",job_post,1,domain not shown
+```
 
 In chat: the paths, row counts per evidence type, rows dropped in step 7 and why, anything tagged `single source` or `stale`, blanks, and the result-set ids.
 
 ## Next
 
-`k-qualify` takes `<name>-customers.csv` as a displacement list (copy it to `.kstack/lists/` and score "uses <competitor>" as a signal). `k-verify` re-checks prices and quotes before the battlecard is shared. `k-watch` snapshots the competitor's pricing and changelog pages and reports changes.
+`k-qualify` scores `<name>-customers.csv` as a displacement list, with `uses_<name>` as a signal, after `k-find`'s merge script loads it into `.kstack/accounts.csv`. `k-verify` re-checks prices and quotes before the battlecard is shared. `k-watch` snapshots the competitor's pricing and changelog pages and reports changes.

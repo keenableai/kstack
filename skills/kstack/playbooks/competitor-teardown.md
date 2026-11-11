@@ -14,13 +14,15 @@ Inputs: competitor name(s) or domain(s), at most 5 per run; the user's own produ
    Artifact: `.kstack/compete/<name>.md`.
 3. `k-compete` (pricing and packaging) - plans, list prices, limits, what is gated behind "contact
    sales". Fetch pricing pages with `live: true`. Blank beats an estimate.
-   Artifact: a comparison table in `.kstack/compete/<name>.md`; with several competitors also
-   `.kstack/compete/pricing-comparison.md`.
+   Artifact: a Pricing section in `.kstack/compete/<name>.md`; with several competitors also
+   `.kstack/compete/pricing-<category>.md`.
 4. `k-compete` (customer proof) - named customers from case studies, logo walls and public
    reviews, with the page that names them.
-   Artifact: a Customers section in `.kstack/compete/<name>.md`.
+   Artifact: `.kstack/compete/<name>-customers.csv` and a Customers section in
+   `.kstack/compete/<name>.md`.
 5. `k-verify` - re-check every price, date and customer name against its source.
-   Artifact: `.kstack/verify/compete-<name>.md`; failed cells are blanked.
+   Artifact: `.kstack/verify/compete-<name>.md`; failed lines are listed, and step 6 uses only
+   Supported facts.
 6. `k-compete` (battlecard) - where they win, where the user wins, objections with answers, each
    line tied to a verified fact from steps 2 to 4. No claim without a source.
    Artifact: a Battlecard section in `.kstack/compete/<name>.md`.

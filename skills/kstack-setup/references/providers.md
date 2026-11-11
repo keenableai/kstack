@@ -12,7 +12,7 @@ export back in. Never write code against a provider API from memory, and never a
 | `web` | keenable | Search, page fetch, tables over live pages. Everything that is public | every skill |
 | `people` | apollo, clay, crustdata, pdl, none | Named contacts at an account: name, title, profile URL | `k-enrich` |
 | `email` | apollo, clay, crustdata, pdl, none | Work email and phone for a named contact, with the provider's verification status | `k-enrich` |
-| `crm` | hubspot, salesforce, none | Read closed-won and existing accounts (seeds, exclusions). Write only by CSV import the user runs | `k-icp`, `k-find` |
+| `crm` | hubspot, salesforce, none | Read closed-won and existing accounts (seeds, exclusions). Write only by CSV import the user runs | `k-icp` |
 | `sending` | instantly, smartlead, apollo, none | Receives approved drafts as an import file. kstack never sends | `k-write` |
 | `scheduler` | claude routines, cron, github actions, none | Runs `k-watch` on a schedule | `k-watch` |
 
@@ -62,24 +62,15 @@ Read: closed-won accounts as lookalike seeds, and all existing customers and ope
 Exclusions in `.kstack/icp.md`. Not connected: ask the user for an export with `domain`, `company`,
 `stage`, `owner`, `closed_date`, saved as `.kstack/handoff/crm-export.csv`.
 
-Write: kstack does not write to a CRM. It exports `.kstack/handoff/crm-import.csv` for the user to
-import: `domain`, `company`, `score`, `top_signal`, `top_signal_source`, `research_path`, plus
+Write: kstack does not write to a CRM. When the user asks, `k-enrich` exports `.kstack/handoff/crm-import.csv`
+for the user to import: `domain`, `company`, `score`, `top_signal`, `top_signal_source`, `research_path`, plus
 `full_name`, `title`, `email` when `contacts.csv` exists.
 
 ## sending
 
-kstack drafts and exports. The user reviews and starts the campaign in the tool. Export
-`.kstack/handoff/sending.csv` only after the user approves the drafts:
-
-| Column | Content |
-|---|---|
-| `email`, `first_name`, `last_name`, `title` | From `contacts.csv` |
-| `company`, `domain` | From `accounts.csv` |
-| `opening_line` | From `.kstack/drafts/<domain>.md` |
-| `subject`, `body` | The approved draft |
-| `signal_source` | URL the opening line rests on |
-
-Rows without a provider-supplied email are left out. So is anyone on the do-not-contact list.
+kstack drafts and exports. The user reviews and starts the campaign in the tool. After the user
+approves the drafts, `k-write` exports `.kstack/handoff/sending.csv`; its `references/handoff.md`
+owns the columns and the rules for that file.
 
 ## scheduler
 

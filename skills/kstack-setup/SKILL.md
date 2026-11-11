@@ -28,7 +28,7 @@ These rules are the same in every kstack skill. They are synced from `shared/rul
 2. **Check the Keenable tools yourself. Do not ask the user.**
    - Look in your own tool list for `search_web_pages`, `fetch_page_content` (Keenable MCP) and `select` (Keenable SELECT MCP). Names may carry a server prefix.
    - Run [scripts/check.sh](scripts/check.sh). It reports the `keenable` CLI, keyless search, keyless fetch and whether `.kstack/config.md` exists. It needs bash, curl and python3 only.
-   - If `select` is listed, run `select` once with `SELECT 1 AS ok`. A 401 means connected but not signed in.
+   - If `select` is listed, run `select` once with `show_preview: true` and `SELECT url, title FROM WEB_FETCH('https://docs.keenable.ai/llms.txt')` (every `select` query must read from `WEB_SEARCH`, `WEB_FETCH` or a result-set id). A 401 means connected but not signed in.
    - Record the best working surface per tool in this order: `mcp`, `cli`, `http`, `missing`.
 3. **Ask about the paid slots in one message.** Four questions, each with the default first. Skip a question the user already answered. Accept "defaults" as an answer to all.
    - People and email data: `none` (recommended to start; kstack qualifies on public evidence and exports a CSV) | apollo | clay | crustdata | pdl. Same provider for both unless the user says otherwise.

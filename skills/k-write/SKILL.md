@@ -33,7 +33,7 @@ These rules are the same in every kstack skill. They are synced from `shared/rul
 
    Keep at most three, newest first, preferring the ones that match `Signals` in `icp.md`. List every rejected candidate with its reason.
 3. **GATE: no usable signal.** Write the file with `Signals used: none`, the rejected list, and no personalised line. Tell the user: "No usable signal for <domain>: <reasons>." Offer two things only: run `k-research` or `k-qualify` to look again, or a plainly non-personalised draft that states what the product does and asks one question, labelled `Personalisation: none`. Never dress a generic line up as research.
-4. **Pick the recipient from the artifacts.** Use name and title only if the CSV row or the dossier's `Leadership` section has them with a source. Otherwise write to the role (`{first_name}` placeholder, role named in the header). Email addresses and profile links come from the `people`/`email` provider columns; if blank, leave blank.
+4. **Pick the recipient from the artifacts.** Use name and title only if `.kstack/contacts.csv` (from the `people` provider) or the dossier's `Leadership` section has them with a source. Otherwise write to the role (`{first_name}` placeholder, role named in the header). Email addresses and profile links come only from `.kstack/contacts.csv`; if blank, leave blank.
 5. **Draft the email.** Shape, in this order:
    - **Opener (one sentence):** the signal itself, stated as the fact the source states, with its timing. No praise, no "I saw that".
    - **Bridge (one or two sentences):** why that event makes the problem in `Product` relevant now. Reasoning, clearly yours; no claim about their internals that no source states ("you must be struggling with...").

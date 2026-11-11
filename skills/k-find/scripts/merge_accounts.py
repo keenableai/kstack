@@ -10,6 +10,7 @@ Usage:
 - Drops every domain listed under "## Exclusions" or "## Do-not-contact" in the ICP file
   (subdomains of a listed domain are dropped too).
 - Rows with no usable domain are not written; they are printed so they can be resolved.
+- Existing rows keep their order; new rows are appended, most `mentions` first.
 
 Python 3 standard library only. Safe to run repeatedly.
 """
@@ -133,7 +134,13 @@ def main() -> int:
                 elif v and not kept.get(k):
                     kept[k] = v
 
-    rows_out = sorted(merged.values(), key=lambda r: (-to_int(r.get("mentions", "")), r["domain"]))
+    # Existing rows keep their order; only newly added rows are sorted (most mentions first)
+    # and appended, so merging never reorders a list the user already has.
+    old_keys = {norm_domain(r.get("domain", "")) for r in old_rows}
+    kept_rows = [r for d, r in merged.items() if d in old_keys]
+    new_rows_sorted = sorted((r for d, r in merged.items() if d not in old_keys),
+                             key=lambda r: (-to_int(r.get("mentions", "")), r["domain"]))
+    rows_out = kept_rows + new_rows_sorted
     args.into.parent.mkdir(parents=True, exist_ok=True)
     with args.into.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=columns, extrasaction="ignore")

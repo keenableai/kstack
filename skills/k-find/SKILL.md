@@ -47,7 +47,9 @@ These rules are the same in every kstack skill. They are synced from `shared/rul
           COUNT(DISTINCT url) AS mentions,
           MIN(url) AS company_source,
           MODE(hq_country) AS hq_country,
-          MODE(what) AS what
+          list_filter(LIST({v: hq_country, u: url}), x -> x.v = MODE(hq_country))[1].u AS hq_country_source,
+          MODE(what) AS what,
+          list_filter(LIST({v: what, u: url}), x -> x.v = MODE(what))[1].u AS what_source
    FROM (
      SELECT url, UNNEST(SEM_EXTRACT_ALL(content,
          'a company that sells fleet telematics software to trucking or logistics operators',
@@ -71,7 +73,7 @@ These rules are the same in every kstack skill. They are synced from `shared/rul
 
    - The positional description is the ICP one-line. It decides what gets extracted, so state industry and buyer in it.
    - No `LIMIT`. Keep the result-set id; later skills and follow-up filters read it instead of searching again.
-   - For per-row sources, query the result set of the inner extraction: `hq_country_source` and `what_source` are the `url` of a page that states the value. `company_source` is the page that named the company.
+   - `company_source` is a page that named the company. `hq_country_source` and `what_source` are a page whose extracted value equals the chosen `MODE` value (the `list_filter` lines). Add `x_quote` later with `k-enrich` or `k-verify`; this query records no quotes.
    - Too few rows: run a second query with 6 new angles and merge. Timeout or error: split the angles across two smaller queries. `select` not connected: use the fallback.
 
    **Fallback, no `select`.** Issue the same angles as parallel `search_web_pages` calls (`max_results: 20`, `snippet_max_length: 500`, `exclude_domains` for the user's own site). Take company names from titles and snippets. For list pages, `fetch_page_content` with `prompt: "Every company named on this page as: company | website domain | country | what it sells"`. More than five fetches go to a subagent. Count `mentions` as the number of distinct result URLs naming the company.
@@ -82,7 +84,9 @@ These rules are the same in every kstack skill. They are synced from `shared/rul
    python3 <skill-dir>/scripts/merge_accounts.py .kstack/tmp/found.csv --into .kstack/accounts.csv --icp .kstack/icp.md
    ```
 
-   The script normalizes domains (strips scheme, `www.`, path), dedupes on `domain`, keeps existing cells and fills only blanks, keeps the higher `mentions`, drops every domain listed under Exclusions and Do-not-contact in the ICP, and prints rows that have no domain.
+   The script normalizes domains (strips scheme, `www.`, path), dedupes on `domain`, keeps existing cells and fills only blanks, keeps the higher `mentions`, drops every domain listed under Exclusions and Do-not-contact in the ICP, and prints rows that have no domain. Delete `.kstack/tmp/found.csv` after a clean merge.
+
+   The same command loads any other list that has a `domain` column, such as `.kstack/compete/<name>-customers.csv` from `k-compete`: pass that file instead of `found.csv` and skip steps 1-3.
 
 5. **Resolve and verify domains.** For rows without a domain and for the top 20 rows by `mentions`: `fetch_page_content { "url": "https://<domain>", "prompt": "Company name and one sentence on what it sells" }`. If the name on the page is not the company, or the row has no domain, `search_web_pages { "query": "<company> official website", "max_results": 3 }` and take the domain only when the result is plainly the company's own site. Still unresolved: drop the row and list it in the reply. Never construct a domain from a company name. Hand this step to a subagent.
 

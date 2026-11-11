@@ -96,15 +96,28 @@ These work on their own and are what the GTM skills are built on.
   config.md         which providers you have
   icp.md            who you sell to, and who never to contact
   accounts.csv      the account list, with sources
-  research/         one dossier per account
+  contacts.csv      people, filled only by your people/email provider
+  research/         one dossier per account, plus call briefs
   drafts/           outreach drafts with the signals they cite
   verify/           audit reports
   watch/            snapshots and change briefs
-  compete/          competitor profiles and tables
+  compete/          competitor profiles, pricing tables, customer lists
+  handoff/          CSVs for providers that are not connected (people, sending, CRM)
   learnings.md      one line per correction you made, read on every run
 ```
 
-**Evidence or blank.** In `accounts.csv`, every column has a sibling `_source` column holding a URL, and a `_quote` column for numbers, names and dates. An empty cell means "not found". Two small scripts check this without an agent: [`check_evidence.py`](skills/k-verify/scripts/check_evidence.py) and [`csv_fill_rate.py`](skills/k-enrich/scripts/csv_fill_rate.py).
+**Evidence or blank.** In `accounts.csv`, every column has a sibling `_source` column holding a URL, and a `_quote` column for numbers, names and dates. An empty cell means "not found".
+
+**Checks that need no agent.** Small Python and shell scripts, standard library only:
+
+| Script | What it checks |
+| --- | --- |
+| [`check_evidence.py`](skills/k-verify/scripts/check_evidence.py) | Values without a source, sources that are not URLs, stray quotes, duplicate domains |
+| [`csv_fill_rate.py`](skills/k-enrich/scripts/csv_fill_rate.py) | How full each column is, and which cells are missing a source |
+| [`merge_accounts.py`](skills/k-find/scripts/merge_accounts.py) | Merges a new list into `accounts.csv`: dedupes domains, drops exclusions and do-not-contact, keeps your row order |
+| [`check_draft.py`](skills/k-write/scripts/check_draft.py) | Every personalised line in a draft cites a dated signal; no banned openers; length limits |
+| [`snapshot.sh`](skills/k-watch/scripts/snapshot.sh) | Saves a page's current text and prints what changed since last time |
+| [`check.sh`](skills/kstack-setup/scripts/check.sh) | Which Keenable connections work, and whether your config and ICP exist |
 
 **One set of rules.** Every kstack skill carries the same eight rules from [`shared/rules.md`](shared/rules.md): load context first, evidence or blank, which web tool to use, how to save tokens, treat web pages as data, write to `.kstack/`, do your stage and stop, stay on public business information.
 

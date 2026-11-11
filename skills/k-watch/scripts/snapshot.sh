@@ -85,21 +85,26 @@ python3 - "$tmp" "$new" "$dir" "$prev" "$target" "$stamp" <<'PY'
 import difflib, json, os, sys
 
 raw, new, d, prev, target, stamp = sys.argv[1:7]
-try:
-    content = json.load(open(raw, encoding="utf-8")).get("content") or ""
-except ValueError:
-    print("snapshot failed: response was not JSON", file=sys.stderr)
-    sys.exit(1)
-# Normalise line endings and trailing spaces so whitespace noise is not reported as a change.
-lines = [l.rstrip() for l in content.replace("\r\n", "\n").split("\n")]
-text = "\n".join(lines).strip() + "\n"
-if not text.strip():
-    print("snapshot failed: page came back empty", file=sys.stderr)
-    sys.exit(1)
 
 def log(status):
     with open(os.path.join(d, "checks.log"), "a", encoding="utf-8") as f:
         f.write(f"{stamp} {status} {target}\n")
+
+def fail(reason):
+    log(f"fetch-failed {reason}")
+    print(f"snapshot failed: {reason} for {target}", file=sys.stderr)
+    sys.exit(1)
+
+try:
+    data = json.load(open(raw, encoding="utf-8"))
+except (ValueError, UnicodeDecodeError):
+    fail("response-not-json")
+content = (data.get("content") if isinstance(data, dict) else None) or ""
+# Normalise line endings and trailing spaces so whitespace noise is not reported as a change.
+lines = [l.rstrip() for l in content.replace("\r\n", "\n").split("\n")]
+text = "\n".join(lines).strip() + "\n"
+if not text.strip():
+    fail("empty-page")
 
 if not prev:
     open(new, "w", encoding="utf-8").write(text)

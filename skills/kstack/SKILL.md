@@ -61,7 +61,7 @@ Playbook: outbound-from-icp (N=10)
 4. k-enrich   .kstack/accounts.csv           3 columns, 11 cells blank
 5. k-research .kstack/research/<domain>.md   10 dossiers
 6. k-write    .kstack/drafts/<domain>.md     10 drafts, none sent
-7. k-verify   .kstack/verify/outbound.md     52 claims: 47 confirmed, 3 fixed, 2 blanked
+7. k-verify   .kstack/verify/outbound.md     52 claims: 47 supported, 3 partly, 2 blanked
 Next: review .kstack/drafts/, then export for your sending tool.
 ```
 

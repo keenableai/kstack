@@ -11,7 +11,8 @@ Checks:
     LinkedIn message <= 60 words, at most one question mark in the email body
   - a "## Handoff" section exists
 
-Usage: check_draft.py <draft.md> [--max-age-days N]   (stdlib only; exit 1 on any FAIL)
+Usage: check_draft.py <draft.md> [--max-age-days N]
+Stdlib only. Exit 0 clean, 1 on any FAIL, 2 on bad usage or an unreadable file.
 """
 from __future__ import annotations
 
@@ -62,13 +63,21 @@ def main() -> int:
     max_age = 180
     if "--max-age-days" in args:
         i = args.index("--max-age-days")
-        max_age = int(args[i + 1])
+        try:
+            max_age = int(args[i + 1])
+        except (IndexError, ValueError):
+            print("error: --max-age-days needs a whole number of days", file=sys.stderr)
+            return 2
         del args[i:i + 2]
     if len(args) != 1:
         print(__doc__)
         return 2
     path = Path(args[0])
-    text = path.read_text(encoding="utf-8")
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as e:
+        print(f"error: cannot read {path}: {e}", file=sys.stderr)
+        return 2
     sections = split_sections(text)
     fails: list[str] = []
     notes: list[str] = []
