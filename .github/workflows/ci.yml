@@ -14,18 +14,43 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Validate skills
+      - name: Validate skills and recipes
         run: python3 scripts/validate_skills.py
       - name: Shellcheck scripts
         run: shellcheck skills/*/scripts/*.sh
+
+  recipes:
+    runs-on: ubuntu-latest
+    needs: validate
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Python recipes compile
+        run: python3 -m compileall -q recipes
+      - name: TypeScript recipes type-check
+        run: |
+          for pkg in recipes/*/package.json; do
+            dir=$(dirname "$pkg")
+            echo "::group::$dir"
+            (cd "$dir" && npm install --no-audit --no-fund --silent && npx tsc)
+            echo "::endgroup::"
+          done
 
   smoke:
     runs-on: ubuntu-latest
     needs: validate
     env:
-      KEENABLE_TITLE: keenable-agent-skills-ci
+      KEENABLE_TITLE: keenable-cookbook-ci
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - name: Keyless search
         run: |
           out=$(skills/keenable-search/scripts/search.sh "Keenable web search API documentation" 3 '"snippet_max_length":200')
@@ -36,3 +61,15 @@ jobs:
           out=$(skills/keenable-fetch/scripts/fetch.sh https://docs.keenable.ai/llms.txt 2000)
           echo "$out" | head -20
           echo "$out" | grep -q '^Source: '
+      - name: Recipe cited-answer (keyless)
+        run: |
+          pip install -q -r recipes/cited-answer/requirements.txt
+          out=$(python3 recipes/cited-answer/answer.py "What is the current LTS version of Node.js?")
+          echo "$out"
+          echo "$out" | grep -q '^\[1\] '
+      - name: Monitors list (only with a key)
+        env:
+          KEENABLE_API_KEY: ${{ secrets.KEENABLE_API_KEY }}
+        run: |
+          if [ -z "$KEENABLE_API_KEY" ]; then echo "no KEENABLE_API_KEY secret; skipping"; exit 0; fi
+          skills/keenable-monitor/scripts/monitor.sh list

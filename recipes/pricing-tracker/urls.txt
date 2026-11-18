@@ -1,0 +1,4 @@
+# One pricing page per line. Lines starting with # are ignored.
+https://vercel.com/pricing
+https://www.netlify.com/pricing/
+https://supabase.com/pricing

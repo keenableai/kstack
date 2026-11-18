@@ -3,3 +3,12 @@ __pycache__/
 *.pyc
 node_modules/
 .venv/
+.env
+package-lock.json
+# recipe outputs and state
+recipes/**/*-state.json
+recipes/**/*.state.json
+recipes/**/digest-*.md
+recipes/**/releases-*.md
+recipes/**/radar-*.md
+recipes/docs-to-skill/skills/

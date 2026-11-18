@@ -1,0 +1,19 @@
+{
+  "name": "keenable-cookbook-company-brief",
+  "private": true,
+  "type": "module",
+  "description": "A cited one-page brief on any company from its domain",
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "keenable": "^0.1.4"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  },
+  "engines": { "node": ">=18" }
+}

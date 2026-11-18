@@ -1,13 +1,26 @@
 {
   "name": "keenable",
-  "description": "Web search, page fetch and SELECT for AI agents, keyless by default. Skills for building with Keenable plus research, company research, lead generation, fact-checking and docs lookup.",
+  "description": "Web search, page fetch, monitors and SELECT for AI agents, keyless by default. Skills for building with Keenable, watching topics with Monitors, plus research, company research, lead generation, fact-checking and docs lookup.",
   "version": "0.1.0",
-  "author": { "name": "Keenable", "url": "https://keenable.ai" },
+  "author": {
+    "name": "Keenable",
+    "url": "https://keenable.ai"
+  },
   "homepage": "https://docs.keenable.ai/agent-skills",
-  "repository": "https://github.com/keenableai/agent-skills",
+  "repository": "https://github.com/keenableai/cookbook",
   "license": "MIT",
-  "keywords": ["web-search", "fetch", "research", "mcp", "keenable"],
+  "keywords": [
+    "web-search",
+    "fetch",
+    "monitors",
+    "research",
+    "mcp",
+    "keenable"
+  ],
   "mcpServers": {
-    "keenable": { "type": "http", "url": "https://api.keenable.ai/mcp" }
+    "keenable": {
+      "type": "http",
+      "url": "https://api.keenable.ai/mcp"
+    }
   }
 }

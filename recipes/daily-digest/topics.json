@@ -1,0 +1,7 @@
+{
+  "topics": [
+    { "query": "new open-weights LLM releases", "min_importance": 4 },
+    { "query": "AI regulation news in the EU and US", "min_importance": 3 },
+    { "query": "major cloud outages and post-mortems", "min_importance": 4 }
+  ]
+}

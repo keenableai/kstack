@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate every skill in skills/.
+"""Validate every skill in skills/ and every recipe in recipes/.
 
 Checks:
   - SKILL.md exists and starts with YAML frontmatter
@@ -8,6 +8,9 @@ Checks:
   - only known frontmatter keys
   - relative markdown links resolve to files in the repo
   - scripts are executable
+  - each recipe has a README.md, a manifest (requirements.txt or package.json),
+    and a .env.example when its code reads KEENABLE_API_KEY explicitly
+  - relative links in README.md, docs and recipes resolve
   - no blocked terms anywhere in the repo (see BLOCKED below)
 
 Exit code 0 on success, 1 on any failure. No third-party dependencies.
@@ -21,6 +24,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SKILLS = ROOT / "skills"
+RECIPES = ROOT / "recipes"
 
 ALLOWED_KEYS = {"name", "description", "context", "license", "allowed-tools", "metadata"}
 NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
@@ -84,7 +88,17 @@ def check_skill(d: Path) -> None:
     if fm.get("context") not in (None, "fork"):
         err(f"{rel}: context must be 'fork' when set")
 
-    for md in d.rglob("*.md"):
+    check_links(d.rglob("*.md"))
+
+    for script in (d / "scripts").glob("*") if (d / "scripts").is_dir() else []:
+        if script.is_file() and not os.access(script, os.X_OK):
+            err(f"{script.relative_to(ROOT)}: not executable (chmod +x)")
+
+
+def check_links(files) -> None:
+    for md in files:
+        if "node_modules" in md.parts:
+            continue
         for target in LINK_RE.findall(md.read_text(encoding="utf-8")):
             if re.match(r"^[a-z]+:", target) or target.startswith("#"):
                 continue
@@ -92,9 +106,20 @@ def check_skill(d: Path) -> None:
             if not path.exists():
                 err(f"{md.relative_to(ROOT)}: broken link '{target}'")
 
-    for script in (d / "scripts").glob("*") if (d / "scripts").is_dir() else []:
-        if script.is_file() and not os.access(script, os.X_OK):
-            err(f"{script.relative_to(ROOT)}: not executable (chmod +x)")
+
+def check_recipe(d: Path) -> None:
+    rel = d.relative_to(ROOT)
+    if not (d / "README.md").is_file():
+        err(f"{rel}: missing README.md")
+    if not ((d / "requirements.txt").is_file() or (d / "package.json").is_file()):
+        err(f"{rel}: missing requirements.txt or package.json")
+    sources = [p for p in d.rglob("*") if p.suffix in {".py", ".ts"} and "node_modules" not in p.parts]
+    reads_key = any("KEENABLE_API_KEY" in p.read_text(encoding="utf-8") for p in sources)
+    if reads_key and not (d / ".env.example").is_file():
+        err(f"{rel}: reads KEENABLE_API_KEY but has no .env.example")
+    for f in d.rglob("*"):
+        if f.name == ".env" and "node_modules" not in f.parts:
+            err(f"{f.relative_to(ROOT)}: never commit .env files")
 
 
 def check_blocked_terms() -> None:
@@ -118,11 +143,15 @@ def main() -> int:
         err("no skills found")
     for d in dirs:
         check_skill(d)
+    recipes = sorted(p for p in RECIPES.iterdir() if p.is_dir()) if RECIPES.is_dir() else []
+    for d in recipes:
+        check_recipe(d)
+    check_links([ROOT / "README.md", *(RECIPES.rglob("*.md") if RECIPES.is_dir() else [])])
     check_blocked_terms()
     if errors:
         print("\n".join(f"FAIL {e}" for e in errors))
         return 1
-    print(f"OK {len(dirs)} skills validated")
+    print(f"OK {len(dirs)} skills and {len(recipes)} recipes validated")
     return 0
 
 

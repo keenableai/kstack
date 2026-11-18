@@ -1,6 +1,6 @@
 ---
 name: build-with-keenable
-description: Add Keenable web search, page fetch and SELECT to an application or agent using the official Python, TypeScript or Go SDK, raw HTTP, MCP, or a framework integration such as LangChain, LlamaIndex, Vercel AI SDK, CrewAI or Mastra. Use when the user wants to build, integrate, wire up or give their app or agent web search, add search tool-calling to an LLM, or asks how to use the Keenable API, SDK or keys.
+description: Add Keenable web search, page fetch, Monitors and SELECT to an application or agent using the official Python, TypeScript or Go SDK, raw HTTP, MCP, or a framework integration such as LangChain, LlamaIndex, Vercel AI SDK, CrewAI or Mastra. Use when the user wants to build, integrate, wire up or give their app or agent web search, add search tool-calling to an LLM, wants to watch a topic for new pages from code, or asks how to use the Keenable API, SDK or keys.
 ---
 
 # Build with Keenable
@@ -14,7 +14,7 @@ Keenable is web search and page fetch on its own index, built for agents. **Sear
 | Python app/agent | `pip install keenable` | [references/python.md](references/python.md) |
 | TypeScript/Node (18+) | `npm install keenable` | [references/typescript.md](references/typescript.md) |
 | Go (1.22+) | `go get github.com/keenableai/keenable-sdk/go@v0.1.1` | [references/go.md](references/go.md) |
-| Other language, or need `live` / `prompt` / `max_chars` on fetch, `mode=realtime`, `disable_cards` | Raw HTTP | [references/http.md](references/http.md) |
+| Other language, Monitors, or (in TS) `live` / `prompt` / `max_chars` on fetch, `mode=realtime` | Raw HTTP | [references/http.md](references/http.md) |
 | An MCP client, or an LLM API that takes remote MCP tools | `https://api.keenable.ai/mcp` | [references/mcp.md](references/mcp.md) |
 | A framework | First-party integration | [Integrations](https://docs.keenable.ai/integrations.md): LangChain `langchain-keenable`, Vercel AI SDK `@keenable/ai-sdk`, Mastra `@keenable/mastra`, Agno, CrewAI, LlamaIndex, Haystack, Google ADK, Pipecat, n8n, Dify and more |
 
@@ -48,11 +48,25 @@ Prefer the SDK for the project's language. Check the project's lockfile first an
 
 All share the base `KeenableError` (Go: the `keenable.Error` interface). Full table: [references/errors.md](references/errors.md).
 
-## SDK 0.1.x gaps (use HTTP for these)
+## SDK gaps (use HTTP for these)
 
-- Python/TS `mode` accepts only `pro`.
-- No SDK sends `disable_cards`.
-- `fetch` takes only a URL. `live`, `prompt` and `max_chars` need HTTP.
+Check the installed version first: the SDKs are moving fast.
+
+- Python `keenable>=0.1.5`: `fetch(url, max_chars=, live=, prompt=)`, `search(mode="realtime", exclude_domains=, disable_cards=)` all work.
+- TypeScript `keenable@0.1.4`: `fetch` takes only a URL, and `mode` accepts only `pro`. For `prompt`, `live` or `max_chars`, call `GET /v1/fetch` (see [references/http.md](references/http.md)).
+- Monitors: the published Python and TS SDKs don't have `client.monitors` yet. Use HTTP (below).
+
+## Monitors (API key required)
+
+A monitor is a saved search that returns only new pages about a topic, by webhook, on a schedule, or by polling. It needs `KEENABLE_API_KEY` (no keyless tier) and costs no credits for now.
+
+1. **List before create** (`GET /v1/monitors`, follow `next_cursor`). Reuse an active monitor whose `search.query` matches.
+2. **Create** with `POST /v1/monitors` and an `Idempotency-Key` header: `{"search": {"query": "<topic in plain words>"}, "schedule"?, "webhook"?: {"url", "events": ["monitor.hit"]}, "metadata"?}`. Store `webhook.secret` from this response: no other response returns it.
+3. **Read** with `GET /v1/monitors/{id}/hits?limit=&min_importance=&cursor=`, newest first. Stop at the last `id` you processed.
+4. **Verify webhooks** on the raw body (Standard Webhooks HMAC-SHA256) before parsing. Reply `2xx` within 15s. Deduplicate retries by event `id`.
+5. A new monitor is empty for minutes to hours and never backfills. Use Search for the history.
+
+Full guidance: the `keenable-monitor` skill. Copyable clients: [Python](../../recipes/news-to-slack/keenable_monitors.py), [TypeScript](../../recipes/daily-digest/src/keenable-http.ts).
 
 ## Gotchas
 

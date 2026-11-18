@@ -23,6 +23,10 @@ print(results.to_context())   # "[1] Title (url) - published ...\nsnippet\n\n[2]
 
 page = client.fetch("https://arxiv.org/abs/2611.00286")
 print(page.title, page.content[:500])
+
+# keenable>=0.1.5: extract one part, read the live page, cap the size
+plans = client.fetch("https://vercel.com/pricing", prompt="List every plan with its monthly price", live=True)
+print(plans.content)
 ```
 
 `AsyncKeenable` has the same methods, so you can use `await client.search(...)`.
@@ -63,6 +67,13 @@ except KeenableAPIError as e:
         raise  # out of credits: surface to a human, don't retry
 ```
 
-## Fetch options the SDK doesn't send yet
+## Fetch options
 
-`live`, `prompt` and `max_chars` need HTTP. See [http.md](http.md).
+`max_chars`, `live` and `prompt` are keyword arguments from `keenable` 0.1.5. On older versions, use HTTP: see [http.md](http.md).
+
+## Monitors
+
+The published SDK has no `client.monitors` yet. Copy the ~100-line stdlib client from
+[recipes/news-to-slack/keenable_monitors.py](../../../recipes/news-to-slack/keenable_monitors.py) (`list`, `find`,
+`create` with an idempotency key, `hits` with a stop-at bookmark, `update`, `trigger`), and its webhook verifier
+from [webhook.py](../../../recipes/news-to-slack/webhook.py).

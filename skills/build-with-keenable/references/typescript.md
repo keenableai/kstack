@@ -27,6 +27,10 @@ console.log(page.title, page.content.slice(0, 500));
 
 Options: `apiKey`, `baseUrl`, `timeoutMs` (default 30000), `clientSource`.
 
+`fetch` in `keenable@0.1.4` takes only a URL. For `prompt`, `live`, `max_chars` and for Monitors, copy the
+small helper [recipes/daily-digest/src/keenable-http.ts](../../../recipes/daily-digest/src/keenable-http.ts)
+(`fetchPage`, `listMonitors`, `findOrCreateMonitor`, `monitorHits`).
+
 ## Tool calling
 
 ```typescript

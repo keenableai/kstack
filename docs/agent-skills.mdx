@@ -1,11 +1,11 @@
 ---
 title: "Agent Skills"
-description: "Official Keenable skills for Claude Code, Cursor, Codex and other agents: web search, page fetch, SELECT, and ready-made workflows for research, companies, leads, fact-checking and docs lookup."
+description: "Official Keenable skills for Claude Code, Cursor, Codex and other agents: web search, page fetch, monitors, SELECT, and ready-made workflows for research, companies, leads, fact-checking and docs lookup."
 ---
 
 Agent Skills are folders of instructions your coding agent loads when a task needs them. The Keenable skills teach your agent when to search, how to write a query for a semantic index, when to fetch a page and when the snippet is enough, how to handle each error, and how to cite. Like search and fetch, they work without an API key.
 
-The source is on GitHub at [keenableai/agent-skills](https://github.com/keenableai/agent-skills).
+The source is on GitHub in the [Keenable Cookbook](https://github.com/keenableai/cookbook), next to runnable recipes for Search, Fetch and Monitors.
 
 ## Install
 
@@ -14,14 +14,14 @@ The source is on GitHub at [keenableai/agent-skills](https://github.com/keenable
     The `skills` CLI installs the skills for Claude Code, Cursor, Codex, OpenCode and other agents that read skills:
 
     ```bash
-    npx skills add keenableai/agent-skills
+    npx skills add keenableai/cookbook
     ```
   </Tab>
   <Tab title="Claude Code plugin">
     The plugin installs the skills and the [MCP server](/mcp-server) together. Run these in Claude Code:
 
     ```bash
-    /plugin marketplace add keenableai/agent-skills
+    /plugin marketplace add keenableai/cookbook
     /plugin install keenable@keenable
     ```
 
@@ -47,6 +47,7 @@ The skills use the Keenable MCP tools when they're connected. Without MCP, they 
 | `build-with-keenable` | Add Keenable to an app with the Python, TypeScript or Go SDK, raw HTTP, MCP or a framework integration, using the SDK's built-in tool definitions |
 | `keenable-search` | Search the web with good queries, recency and site filters, and point-in-time search, and cite the results |
 | `keenable-fetch` | Read a URL as markdown, extract one part with a `prompt`, or get the live version with `live` |
+| `keenable-monitor` | Watch a topic for new pages with [Monitors](/products/monitors): reuse an existing monitor before creating one, verify webhooks, poll with a cursor. Needs an API key |
 | `keenable-select` | Turn a question into a table with one [SELECT](/select) query, and reuse result sets for follow-ups |
 | `web-research` | Answer a research question with parallel searches, selective reading, cross-checking and a cited report |
 | `company-research` | Profile one company, or build a list or market map of many |
@@ -80,4 +81,4 @@ If your agent has its own web search, it picks between that and Keenable from on
 
 ## Contribute
 
-Open an issue or pull request on [keenableai/agent-skills](https://github.com/keenableai/agent-skills). CI checks every skill's frontmatter and links, and runs the scripts against the live API.
+Open an issue or pull request on [keenableai/cookbook](https://github.com/keenableai/cookbook). CI checks every skill's frontmatter and links, and runs the scripts and a recipe against the live API.

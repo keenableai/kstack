@@ -1,0 +1,7 @@
+{
+  "libraries": [
+    { "name": "React", "changelog": "https://github.com/facebook/react/releases" },
+    { "name": "Next.js", "changelog": "https://github.com/vercel/next.js/releases" },
+    { "name": "PostgreSQL", "changelog": "https://www.postgresql.org/docs/release/" }
+  ]
+}

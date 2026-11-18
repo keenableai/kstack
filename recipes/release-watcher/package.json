@@ -1,0 +1,19 @@
+{
+  "name": "keenable-cookbook-release-watcher",
+  "private": true,
+  "type": "module",
+  "description": "Watch libraries for new releases and summarize breaking changes",
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "keenable": "^0.1.4"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  },
+  "engines": { "node": ">=18" }
+}

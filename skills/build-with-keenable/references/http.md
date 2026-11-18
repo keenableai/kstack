@@ -43,6 +43,20 @@ Query params: `url` (required), `max_chars` (default 50000), `live` (bool), `pro
 
 Response: `{url (final, cite this), content, title?, author?, published_at? (Unix seconds), usage?}`.
 
+## Monitors (API key required)
+
+| Call | Path |
+| --- | --- |
+| List | `GET /v1/monitors?limit=100&cursor=` returns `{data, has_more, next_cursor}` |
+| Create | `POST /v1/monitors` with an `Idempotency-Key` header. Body `{name?, search: {query, max_results?, include_domains?, exclude_domains?}, schedule?, webhook?: {url, events}, output_schema?, metadata?}` |
+| Pages | `GET /v1/monitors/{id}/hits?limit=1..100&min_importance=3..5&cursor=`, newest first |
+| Run now | `POST /v1/monitors/{id}/trigger` returns a run `{status, results}` |
+| Pause / resume | `PATCH /v1/monitors/{id}` with `{"status": "paused"}` / `{"status": "active"}` |
+
+Schedules: `{"type":"cron","value":"0 9 * * 1-5","timezone":"UTC"}` (at most hourly), `{"type":"interval","value":"6h"}`, `{"type":"once","value":"2h"}`.
+Webhook signature: `base64(HMAC_SHA256(b64decode(secret after "whsec_"), "<webhook-id>.<webhook-timestamp>.<raw body>"))`, compared with each `v1,<sig>` in `webhook-signature`.
+See https://docs.keenable.ai/products/monitors.md.
+
 ## Session grouping
 
 Send `session_id` (body) or the `X-Keenable-Session-Id` header (the header wins) with the same value on
