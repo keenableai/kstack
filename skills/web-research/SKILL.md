@@ -41,7 +41,7 @@ If you need more than ~5 fetches, delegate batches to subagents and bring back f
 ### 5. Verify
 - Every precise figure (number, date, price, ranking) is backed by at least 2 independent sources, or flagged as single-source.
 - Prefer the primary publisher over aggregators restating it.
-- Check dates: `published_at` on search (ISO) and fetch (Unix seconds). Flag stale sources.
+- Check dates: `published_at` is an ISO 8601 string on both search and fetch, and is missing when unknown. Flag stale sources.
 
 ### 6. Write
 

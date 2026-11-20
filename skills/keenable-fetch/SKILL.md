@@ -21,7 +21,7 @@ Turn a URL into the page's main text as markdown, with navigation and boilerplat
 | --- | --- | --- |
 | `url` | required | Absolute http(s) URL. URL-encode it if it has its own query string |
 | `prompt` | — | ≤2000 chars. A model reads the page and returns **only** the answer. Biggest context saver: prefer it whenever you need one detail from a long page |
-| `max_chars` | 50000 | Cap the content. Truncated output ends with a `..._This content has been truncated..._` notice |
+| `max_chars` | 50000 | Cap the content. Cut content ends with `...`, and the response has `truncated: true` plus `total_chars` (the full length), so you know how much you are missing |
 | `live` | false | Fetch from the source now. Use for pages that change often (status pages, pricing, changelogs) or that aren't indexed |
 
 ## Token discipline
@@ -33,9 +33,9 @@ Turn a URL into the page's main text as markdown, with navigation and boilerplat
 
 ## Read the response
 
-`url` (final URL after redirects — **cite this one**), `content`, `title`, `author`, `published_at`.
+`url` (final URL after redirects — **cite this one**), `content`, `title`, `author`, `published_at`, `truncated`, `total_chars`.
 
-`published_at` on fetch is **Unix seconds** (search returns ISO 8601). Convert before comparing.
+`published_at` is an ISO 8601 UTC string, the same format as on search results, and is left out when the publish date is unknown. Older versions of the API sent Unix seconds, so code that reads stored older responses should accept both.
 
 ## Errors
 

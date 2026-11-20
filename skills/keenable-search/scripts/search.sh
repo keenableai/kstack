@@ -8,7 +8,7 @@
 # Env:
 #   KEENABLE_API_KEY  optional API key (lifts the keyless hourly cap)
 #   KEENABLE_API_URL  optional base URL (default https://api.keenable.ai)
-#   KEENABLE_TITLE    app name for keyless calls (default "Keenable Agent Skills")
+#   KEENABLE_TITLE    app name for keyless calls (default "kstack")
 #   KEENABLE_RAW=1    print raw JSON instead of the citable text block
 set -euo pipefail
 
@@ -21,7 +21,7 @@ query="$1"
 max_results="${2:-10}"
 extra="${3:-}"
 base="${KEENABLE_API_URL:-https://api.keenable.ai}"
-title="${KEENABLE_TITLE:-Keenable Agent Skills}"
+title="${KEENABLE_TITLE:-kstack}"
 
 body=$(python3 -c 'import json,sys; print(json.dumps({"query": sys.argv[1], "max_results": int(sys.argv[2])}))' "$query" "$max_results")
 if [ -n "$extra" ]; then
