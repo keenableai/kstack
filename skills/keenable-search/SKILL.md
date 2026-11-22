@@ -39,6 +39,7 @@ For a broad question, **run several narrow searches in parallel** with different
 | `published_after` / `published_before` | `YYYY-MM-DD`, ISO timestamp, or `30min` `2h` `7d` `1w` `1mo` `1y` | **The recency filter.** Drops pages with unknown publish date |
 | `acquired_after` / `acquired_before` | same formats | Pages new to Keenable's index, whatever their publish date |
 | `query_time` | timestamp or date | Point-in-time search (index as it stood then). **Not** a recency filter |
+| `objective` | string, up to 1,000 chars | Two or three self-contained sentences on what the search is for: facts a good page must contain, context the query leaves out, sources to prefer or exclude, what is already known. No personal or confidential information. Helps the ranker pick pages for the task; costs nothing extra |
 | `mode` | `pro` (default) / `realtime` | `realtime` for latency-critical loops |
 | `disable_cards` | bool | Drop Keenable-written cards (prices, FX, company facts) in favour of web pages |
 

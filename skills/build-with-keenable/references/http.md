@@ -22,7 +22,7 @@ curl -X POST https://api.keenable.ai/v1/search \
 
 Body: `query` (required), `mode` (`pro`|`realtime`), `site`, `published_after`, `published_before`,
 `acquired_after`, `acquired_before`, `query_time`, `max_results` (1–50), `snippet_max_length` (180–10000),
-`disable_cards`, `session_id`.
+`disable_cards`, `session_id`, `objective` (two or three sentences on what the search is for, at most 1,000 characters; helps the ranker).
 
 Date values: `YYYY-MM-DD` (whole day UTC), ISO timestamp (UTC when no offset), or a relative delta
 `30min` `2h` `7d` `1w` `1mo` `1y`.
