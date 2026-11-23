@@ -1,7 +1,7 @@
 {
   "name": "kstack",
   "description": "Go-to-market skills for coding agents: find accounts, check signals, enrich lists, research, draft and monitor, with a source for every fact. Runs on Keenable web search, keyless by default.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "author": {
     "name": "Keenable",
     "url": "https://keenable.ai"
